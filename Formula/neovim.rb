@@ -1,11 +1,11 @@
 class Neovim < Formula
   desc "Ambitious Vim-fork focused on extensibility and usability"
   homepage "https://github.com/neovim/neovim"
-  url "https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-macos-x86_64.tar.gz"
-  version "0.12.6"
-  sha256 "481424f1dbc85f637d57e47d27d042aa9c883e5a4fe9ee64fc4ee9573b221998"
+  url "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-macos-x86_64.tar.gz"
+  version "0.12.7"
+  sha256 "1a50e1483158dd5a12e7ebdbdef194848950e25589e948ddfa00ec02fd49c7b5"
 
   def install
-    prefix.install Dir["*"]
+    prefix.install(Dir["{*,.[!.]*}"] - [".brew_home"])
   end
 end

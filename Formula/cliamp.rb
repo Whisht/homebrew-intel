@@ -1,9 +1,9 @@
 class Cliamp < Formula
   desc "Retro Winamp-inspired terminal music player"
   homepage "https://github.com/bjarneo/cliamp"
-  url "https://github.com/bjarneo/cliamp/releases/download/v2.4.1/cliamp-darwin-amd64"
-  version "2.4.1"
-  sha256 "b78f79455e77d5048b24a24b438cbf0d41eb9e0d376e60dcca1e3d981b75c412"
+  url "https://github.com/bjarneo/cliamp/releases/download/v2.5.0/cliamp-darwin-amd64"
+  version "2.5.0"
+  sha256 "9cbf86f5bf90fabe87135fdd0f5c2e055bda8ad77b78295814336297e0b15207"
 
   def install
     bin.install "cliamp-darwin-amd64" => "cliamp"
