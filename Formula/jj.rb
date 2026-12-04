@@ -1,9 +1,9 @@
 class Jj < Formula
   desc "Git-compatible DVCS that is both simple and powerful"
   homepage "https://github.com/jj-vcs/jj"
-  url "https://github.com/jj-vcs/jj/releases/download/v0.47.1/jj-v0.47.1-x86_64-apple-darwin.tar.gz"
-  version "0.47.1"
-  sha256 "ce7ac70c3b7cf90f2273b4fa62d24576727c5fd55c60dc3820221c05320c7589"
+  url "https://github.com/jj-vcs/jj/releases/download/v0.48.0/jj-v0.48.0-x86_64-apple-darwin.tar.gz"
+  version "0.48.0"
+  sha256 "1e7073ad1a591eec68cbdbe00706fcb2f1078505c5f687af3cb3b66e8a8d32f7"
 
   def install
     bin.install "jj"
