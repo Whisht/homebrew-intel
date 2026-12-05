@@ -1,9 +1,9 @@
 class Vhs < Formula
   desc "Your CLI home video recorder - write terminal GIFs as code"
   homepage "https://github.com/charmbracelet/vhs"
-  url "https://github.com/charmbracelet/vhs/releases/download/v0.12.1/vhs_0.12.1_Darwin_x86_64.tar.gz"
-  version "0.12.1"
-  sha256 "24596d14673251496e37f5cd984ad0a1d864f3d1c4ec1f2eca251f6b9fe6367d"
+  url "https://github.com/charmbracelet/vhs/releases/download/v2.0.0/vhs_2.0.0_Darwin_x86_64.tar.gz"
+  version "2.0.0"
+  sha256 "2fa8617fb6de80c6830f8216566750b59dc31964a0052b1590baf3b48f897e1a"
 
   def install
     bin.install "vhs"
