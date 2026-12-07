@@ -355,6 +355,8 @@ jobs:
   smoke-intel:
     needs: update
     if: needs.update.outputs.changed != '' || inputs.smoke_packages != ''
+    permissions:
+      contents: read
     runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
