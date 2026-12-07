@@ -6,7 +6,7 @@ class OpensslAT3 < Formula
   sha256 "6c67c876797893eff96a2cfbcefdec9ee77d46847b73ccf799d3194dbe7a32d5"
   license "Apache-2.0"
   compatibility_version 1
-  keg_only :versioned_formula
+  keg_only "versioned formula; link it with brew link whisht/intel/openssl@3"
 
   def install
     prefix.install Dir["opt/openssl@3/*"]

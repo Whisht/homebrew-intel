@@ -182,7 +182,10 @@ def generate_formula(pkg: dict, version: str, tag: str, download_url: str, sha25
         header.append(f'  license "{license_name}"')
     if compat := pkg.get("compatibility_version"):
         header.append(f"  compatibility_version {compat}")
-    if pkg.get("keg_only"):
+    keg_only = pkg.get("keg_only")
+    if isinstance(keg_only, str):
+        header.append(f'  keg_only "{keg_only}"')
+    elif keg_only:
         header.append("  keg_only :versioned_formula")
     header.extend(f'  depends_on "{dep}"' for dep in pkg.get("depends_on", []))
     header_text = "\n".join(header)

@@ -57,6 +57,8 @@ def main() -> int:
             errors.append(f"{name}: 'bin_map' must be an object")
         if "compatibility_version" in pkg and not isinstance(pkg["compatibility_version"], int):
             errors.append(f"{name}: 'compatibility_version' must be an integer")
+        if "keg_only" in pkg and not isinstance(pkg["keg_only"], (bool, str)):
+            errors.append(f"{name}: 'keg_only' must be a boolean or a reason string")
 
     print(f"entries={len(packages)} errors={len(errors)} warnings={len(warnings)}")
     for error in errors:

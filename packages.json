@@ -74,7 +74,7 @@
     "asset_pattern": "openssl@3-{tag}-x86_64-apple-darwin.tar.gz",
     "install_prefix_dir": "opt/openssl@3",
     "etc_dir": "etc/openssl@3",
-    "keg_only": true,
+    "keg_only": "versioned formula; link it with brew link whisht/intel/openssl@3",
     "compatibility_version": 1,
     "test_bins": ["bin/openssl"]
   },
