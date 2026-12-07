@@ -2,9 +2,8 @@ class Hyperfine < Formula
   desc "Command-line benchmarking tool"
   homepage "https://github.com/sharkdp/hyperfine"
   url "https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine-v2.0.0-x86_64-apple-darwin.tar.gz"
-  version "2.0.0"
   sha256 "8afe204926afefa406ad320cef0672b739e5f676c623fbd6d43d779bacd684e3"
-  license "Apache-2.0 OR MIT"
+  license any_of: ["Apache-2.0", "MIT"]
 
   def install
     bin.install "hyperfine"

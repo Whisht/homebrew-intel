@@ -214,8 +214,7 @@
     "repo": "tobi/try",
     "license": "MIT",
     "source_tarball": true,
-    "depends_on": ["ruby"],
-    "ruby_shebang": true,
+    "uses_from_macos": ["ruby"],
     "bin_map": {
       "try.rb": "try"
     }

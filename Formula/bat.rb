@@ -2,9 +2,8 @@ class Bat < Formula
   desc "Clone of cat(1) with syntax highlighting and Git integration"
   homepage "https://github.com/sharkdp/bat"
   url "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-apple-darwin.tar.gz"
-  version "0.27.0"
   sha256 "29029a4aaecef1ec873aa319047bf70803026bd3eaff664011fff650f73355f9"
-  license "Apache-2.0 OR MIT"
+  license any_of: ["Apache-2.0", "MIT"]
 
   def install
     bin.install "bat"

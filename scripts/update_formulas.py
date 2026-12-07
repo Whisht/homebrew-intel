@@ -9,6 +9,7 @@ import subprocess
 import sys
 import urllib.request
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PACKAGES_FILE = ROOT_DIR / "packages.json"
@@ -147,13 +148,6 @@ def build_install_lines(pkg: dict, version: str, tag: str) -> list[str]:
         # A manifest etc_dir maps to "<HOMEBREW_PREFIX>/etc/<basename>".
         lines.append(f'(etc/"{Path(etc_dir).name}").install Dir["{etc_dir}/*"]')
 
-    if pkg.get("ruby_shebang"):
-        # Point the installed script at the Homebrew ruby declared via depends_on.
-        script = next(iter(pkg.get("bin_map", {}).values()), pkg["name"])
-        lines.append(
-            f'inreplace bin/"{script}", "#!\\/usr\\/bin\\/env ruby", '
-            f'"#!#{{Formula[\'ruby\'].opt_bin}}\\/ruby"'
-        )
 
     return lines
 
@@ -163,6 +157,33 @@ def build_test_lines(pkg: dict) -> list[str]:
     paths += [f"bin/{Path(b).name}" for b in pkg.get("bin", [])]
     paths += [f"bin/{dst}" for dst in pkg.get("bin_map", {}).values()]
     return [f'assert_predicate(prefix/"{path}", :executable?)' for path in dict.fromkeys(paths)]
+
+def url_basename(url: str) -> str:
+    return unquote(urlparse(url).path.rsplit("/", 1)[-1])
+
+
+def version_in_url_basename(version: str, url: str) -> bool:
+    """True when Homebrew's version scan of the URL yields exactly `version`, making an explicit version line redundant."""
+    return re.search(rf"(?<![\d.]){re.escape(version)}(?!\.?\d)", url_basename(url)) is not None
+
+
+def license_lines(value: str) -> list[str]:
+    for joiner, keyword in ((" OR ", "any_of"), (" AND ", "all_of")):
+        if joiner in value:
+            ids = ", ".join(f'"{part.strip()}"' for part in value.split(joiner))
+            return [f"  license {keyword}: [{ids}]"]
+    return [f'  license "{value}"']
+
+
+def already_current(formula_path: Path, version: str) -> bool:
+    if not formula_path.exists():
+        return False
+    text = formula_path.read_text(encoding="utf-8")
+    if f'version "{version}"' in text:
+        return True
+    match = re.search(r'^  url "(.*)"$', text, re.M)
+    return bool(match and version_in_url_basename(version, match.group(1)))
+
 
 def generate_formula(pkg: dict, version: str, tag: str, download_url: str, sha256: str) -> str:
     class_name = to_class_name(pkg["name"])
@@ -175,11 +196,12 @@ def generate_formula(pkg: dict, version: str, tag: str, download_url: str, sha25
         f'  desc "{desc}"',
         f'  homepage "{homepage}"',
         f'  url "{download_url}"',
-        f'  version "{version}"',
-        f'  sha256 "{sha256}"',
     ]
-    if license_name := pkg.get("license"):
-        header.append(f'  license "{license_name}"')
+    if not version_in_url_basename(version, download_url):
+        header.append(f'  version "{version}"')
+    header.append(f'  sha256 "{sha256}"')
+    if license_value := pkg.get("license"):
+        header.extend(license_lines(license_value))
     if compat := pkg.get("compatibility_version"):
         header.append(f"  compatibility_version {compat}")
     keg_only = pkg.get("keg_only")
@@ -188,6 +210,7 @@ def generate_formula(pkg: dict, version: str, tag: str, download_url: str, sha25
     elif keg_only:
         header.append("  keg_only :versioned_formula")
     header.extend(f'  depends_on "{dep}"' for dep in pkg.get("depends_on", []))
+    header.extend(f'  uses_from_macos "{dep}"' for dep in pkg.get("uses_from_macos", []))
     header_text = "\n".join(header)
     test_block = f"\n\n  test do\n    {test_body}\n  end" if test_body else ""
 
@@ -242,7 +265,7 @@ def main() -> None:
             tag = matched_asset["name"][len(f"{name}-") : -len(suffix)]
             version = normalize_version(tag, name)
             formula_path = FORMULA_DIR / f"{name}.rb"
-            if not force and formula_path.exists() and f'version "{version}"' in formula_path.read_text(encoding="utf-8"):
+            if not force and already_current(formula_path, version):
                 print(f"[SKIP] {name} is already up to date ({version})")
                 continue
             print(f"[UPDATE] {name} -> {version} ({matched_asset['name']})")
@@ -263,11 +286,9 @@ def main() -> None:
         version = normalize_version(tag, name)
         formula_path = FORMULA_DIR / f"{name}.rb"
 
-        if not force and formula_path.exists():
-            current_text = formula_path.read_text(encoding="utf-8")
-            if f'version "{version}"' in current_text:
-                print(f"[SKIP] {name} is already up to date ({version})")
-                continue
+        if not force and already_current(formula_path, version):
+            print(f"[SKIP] {name} is already up to date ({version})")
+            continue
 
         if pkg.get("source_tarball"):
             download_url = f"https://github.com/{repo}/archive/refs/tags/{tag}.tar.gz"

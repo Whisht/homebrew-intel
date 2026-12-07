@@ -11,7 +11,7 @@ KNOWN = {
     "name", "desc", "repo", "homepage", "license",
     "asset_pattern", "self_hosted_release", "version_from_self_release", "source_tarball",
     "install_prefix", "install_prefix_dir", "etc_dir", "keg_only", "bin_symlink_glob",
-    "app_bundle_exec", "compatibility_version", "depends_on", "test_bins", "ruby_shebang",
+    "app_bundle_exec", "compatibility_version", "depends_on", "uses_from_macos", "test_bins",
     "bin", "bin_map", "man1", "man1_glob", "man5_glob",
     "zsh_completion", "bash_completion", "fish_completion",
 }
@@ -50,7 +50,7 @@ def main() -> int:
                 warnings.append(f"{name}: '{modes[0]}' ignores {dropped}")
 
         for key in ("bin", "man1", "zsh_completion", "bash_completion", "fish_completion",
-                    "depends_on", "test_bins"):
+                    "depends_on", "uses_from_macos", "test_bins"):
             if key in pkg and not isinstance(pkg[key], list):
                 errors.append(f"{name}: '{key}' must be an array")
         if "bin_map" in pkg and not isinstance(pkg["bin_map"], dict):

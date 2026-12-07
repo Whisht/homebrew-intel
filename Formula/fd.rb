@@ -2,9 +2,8 @@ class Fd < Formula
   desc "Simple, fast and user-friendly alternative to find"
   homepage "https://github.com/sharkdp/fd"
   url "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-apple-darwin.tar.gz"
-  version "10.5.2"
   sha256 "0f02e6000a8c896cd254cf4dccc7da1e604e77a32c6783609eed5e4cb07785e3"
-  license "Apache-2.0 OR MIT"
+  license any_of: ["Apache-2.0", "MIT"]
 
   def install
     bin.install "fd"

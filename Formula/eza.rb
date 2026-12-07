@@ -2,7 +2,6 @@ class Eza < Formula
   desc "Modern, maintained replacement for ls"
   homepage "https://github.com/eza-community/eza"
   url "https://github.com/Whisht/homebrew-intel/releases/download/prebuilt-intel/eza-v0.23.5-x86_64-apple-darwin.tar.gz"
-  version "0.23.5"
   sha256 "81397d55aba6a53c2932aa57b658756691f011de691128744066042c48b709c2"
   license "EUPL-1.2"
 
