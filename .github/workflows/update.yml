@@ -360,6 +360,7 @@ jobs:
           status=0
           for name in ${PACKAGES}; do
             echo "=== ${name} ==="
+            brew uninstall --ignore-dependencies "${name}" >/dev/null 2>&1 || true
             if ! brew install "whisht/intel/${name}"; then
               echo "::error::install failed: ${name}"
               status=1
