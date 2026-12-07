@@ -23,7 +23,8 @@ brew install whisht/intel/eza
 brew install whisht/intel/ripgrep
 brew install whisht/intel/gh
 brew install whisht/intel/yazi
-# Replace the source-only core openssl@3 with the prebuilt keg (stays keg-only)
+# openssl@3: same-name core and tap formulae cannot coexist, so uninstall the core build first
+brew uninstall --ignore-dependencies openssl@3
 brew install whisht/intel/openssl@3
 ```
 
@@ -100,7 +101,7 @@ Curated from [dlvhdr's List of CLI Gems](https://www.dlvhdr.me/posts/cli-tools):
 - `vhs` (`charmbracelet/vhs`) — Write terminal GIFs as code
 
 ### 4. Keg-Only Library
-- `openssl@3` (`openssl/openssl`) — Cryptography and SSL/TLS Toolkit (cloud-built Intel `x86_64` keg replacing the source-only `homebrew-core` build on Intel Macs; stays keg-only, so nothing is linked globally)
+- `openssl@3` (`openssl/openssl`) — Cryptography and SSL/TLS Toolkit (cloud-built Intel `x86_64` keg replacing the source-only `homebrew-core` build on Intel Macs; keg-only, except that Homebrew links it into the prefix when you install it explicitly and no other version is installed)
 
 ## How to Add a New Package
 

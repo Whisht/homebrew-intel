@@ -21,7 +21,8 @@ brew install whisht/intel/eza
 brew install whisht/intel/ripgrep
 brew install whisht/intel/gh
 brew install whisht/intel/yazi
-# 替换 homebrew-core 中只能源码编译的 openssl@3（keg-only，不加入全局链接）
+# openssl@3：Homebrew 不允许同名的 core 与 tap 公式共存，需先卸载 core 版本
+brew uninstall --ignore-dependencies openssl@3
 brew install whisht/intel/openssl@3
 ```
 
@@ -98,7 +99,7 @@ brew update && brew upgrade
 - `vhs` (`charmbracelet/vhs`) — 用代码编写并录制终端演示 GIF
 
 ### 4. 底层库（keg-only）
-- `openssl@3` (`openssl/openssl` — 加密与 SSL/TLS 工具库；云端自动交叉编译 Intel `x86_64` keg，替代 `homebrew-core` 在 Intel 上只能本地源码编译的 `openssl@3`，并保持 keg-only 不污染全局链接)
+- `openssl@3` (`openssl/openssl` — 加密与 SSL/TLS 工具库；云端自动交叉编译 Intel `x86_64` keg，替代 `homebrew-core` 在 Intel 上只能本地源码编译的 `openssl@3`，保持 keg-only；仅在你显式安装且未安装其他版本时，Homebrew 会将其链接到 `/usr/local`)
 
 ## 如何添加新软件
 
