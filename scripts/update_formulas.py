@@ -147,26 +147,53 @@ def build_install_lines(pkg: dict, version: str, tag: str) -> list[str]:
         # A manifest etc_dir maps to "<HOMEBREW_PREFIX>/etc/<basename>".
         lines.append(f'(etc/"{Path(etc_dir).name}").install Dir["{etc_dir}/*"]')
 
+    if pkg.get("ruby_shebang"):
+        # Point the installed script at the Homebrew ruby declared via depends_on.
+        script = next(iter(pkg.get("bin_map", {}).values()), pkg["name"])
+        lines.append(
+            f'inreplace bin/"{script}", "#!\\/usr\\/bin\\/env ruby", '
+            f'"#!#{{Formula[\'ruby\'].opt_bin}}\\/ruby"'
+        )
+
     return lines
 
+
+def build_test_lines(pkg: dict) -> list[str]:
+    paths = list(pkg.get("test_bins", []))
+    paths += [f"bin/{Path(b).name}" for b in pkg.get("bin", [])]
+    paths += [f"bin/{dst}" for dst in pkg.get("bin_map", {}).values()]
+    return [f'assert_predicate(prefix/"{path}", :executable?)' for path in dict.fromkeys(paths)]
 
 def generate_formula(pkg: dict, version: str, tag: str, download_url: str, sha256: str) -> str:
     class_name = to_class_name(pkg["name"])
     desc = pkg.get("desc", f"Prebuilt Intel macOS binary for {pkg['name']}").replace('"', '\\"')
     homepage = pkg.get("homepage", f"https://github.com/{pkg['repo']}")
     install_body = "\n    ".join(build_install_lines(pkg, version, tag))
-    keg_only = "\n  keg_only :versioned_formula" if pkg.get("keg_only") else ""
+    test_body = "\n    ".join(build_test_lines(pkg))
+
+    header = [
+        f'  desc "{desc}"',
+        f'  homepage "{homepage}"',
+        f'  url "{download_url}"',
+        f'  version "{version}"',
+        f'  sha256 "{sha256}"',
+    ]
+    if license_name := pkg.get("license"):
+        header.append(f'  license "{license_name}"')
+    if compat := pkg.get("compatibility_version"):
+        header.append(f"  compatibility_version {compat}")
+    if pkg.get("keg_only"):
+        header.append("  keg_only :versioned_formula")
+    header.extend(f'  depends_on "{dep}"' for dep in pkg.get("depends_on", []))
+    header_text = "\n".join(header)
+    test_block = f"\n\n  test do\n    {test_body}\n  end" if test_body else ""
 
     return f'''class {class_name} < Formula
-  desc "{desc}"
-  homepage "{homepage}"
-  url "{download_url}"
-  version "{version}"
-  sha256 "{sha256}"{keg_only}
+{header_text}
 
   def install
     {install_body}
-  end
+  end{test_block}
 end
 '''
 
@@ -174,7 +201,8 @@ end
 def main() -> None:
     FORMULA_DIR.mkdir(parents=True, exist_ok=True)
     packages = json.loads(PACKAGES_FILE.read_text(encoding="utf-8"))
-    only_names = set(sys.argv[1:])
+    force = "--force" in sys.argv[1:]
+    only_names = {arg for arg in sys.argv[1:] if not arg.startswith("--")}
     self_releases_cache: dict[str, dict] = {}
     issues: list[str] = []
 
@@ -211,7 +239,7 @@ def main() -> None:
             tag = matched_asset["name"][len(f"{name}-") : -len(suffix)]
             version = normalize_version(tag, name)
             formula_path = FORMULA_DIR / f"{name}.rb"
-            if formula_path.exists() and f'version "{version}"' in formula_path.read_text(encoding="utf-8"):
+            if not force and formula_path.exists() and f'version "{version}"' in formula_path.read_text(encoding="utf-8"):
                 print(f"[SKIP] {name} is already up to date ({version})")
                 continue
             print(f"[UPDATE] {name} -> {version} ({matched_asset['name']})")
@@ -232,7 +260,7 @@ def main() -> None:
         version = normalize_version(tag, name)
         formula_path = FORMULA_DIR / f"{name}.rb"
 
-        if formula_path.exists():
+        if not force and formula_path.exists():
             current_text = formula_path.read_text(encoding="utf-8")
             if f'version "{version}"' in current_text:
                 print(f"[SKIP] {name} is already up to date ({version})")

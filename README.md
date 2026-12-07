@@ -16,16 +16,15 @@ brew tap whisht/intel
 ```
 
 ### 2. Install or Replace Existing Packages
-If you previously installed the same package from `homebrew-core`, uninstall it first (or specify this Tap explicitly):
+Homebrew refuses to install a tap formula while a `homebrew-core` formula with the same name is installed, so uninstall the core build first. Add `--ignore-dependencies` when another installed formula depends on that name (as with `openssl@3`):
 ```bash
-# Install prebuilt Intel binaries directly (zero local compilation)
+# 1. Uninstall the core build (only needed for the 53 packages that also exist in homebrew-core)
+brew uninstall --ignore-dependencies eza
+# 2. Install the prebuilt Intel keg from this Tap (zero local compilation)
 brew install whisht/intel/eza
-brew install whisht/intel/ripgrep
-brew install whisht/intel/gh
+
+# Packages that only exist in this Tap need no uninstall step
 brew install whisht/intel/yazi
-# openssl@3: same-name core and tap formulae cannot coexist, so uninstall the core build first
-brew uninstall --ignore-dependencies openssl@3
-brew install whisht/intel/openssl@3
 ```
 
 ### 3. Daily Updates

@@ -4,6 +4,7 @@ class Yazi < Formula
   url "https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-x86_64-apple-darwin.zip"
   version "26.9.1"
   sha256 "36e09036fcc446488d876d139a5e303f2443b82cfb6ac7dfcb43892d6fe6fa20"
+  license "MIT"
 
   def install
     bin.install "yazi"
@@ -14,5 +15,10 @@ class Yazi < Formula
     bash_completion.install "completions/ya.bash" if File.exist?("completions/ya.bash")
     fish_completion.install "completions/yazi.fish" if File.exist?("completions/yazi.fish")
     fish_completion.install "completions/ya.fish" if File.exist?("completions/ya.fish")
+  end
+
+  test do
+    assert_predicate(prefix/"bin/yazi", :executable?)
+    assert_predicate(prefix/"bin/ya", :executable?)
   end
 end

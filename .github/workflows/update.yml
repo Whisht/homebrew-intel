@@ -11,13 +11,33 @@ on:
       - "scripts/update_formulas.py"
       - ".github/workflows/update.yml"
   workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: "Rebuild self-hosted assets even when the asset name already exists"
+        type: boolean
+        default: false
+      force_regenerate:
+        description: "Regenerate every formula even when the version is unchanged"
+        type: boolean
+        default: false
+      smoke_packages:
+        description: "Space-separated tap formulae to smoke-test, e.g. openssl@3 try"
+        type: string
+        default: ""
 
 permissions:
   contents: write
 
+concurrency:
+  group: auto-update-intel
+  cancel-in-progress: false
+
 jobs:
   build-missing-intel-binaries:
     runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      FORCE_REBUILD: ${{ inputs.force_rebuild }}
     outputs:
       build_failures: ${{ steps.collect.outputs.failures }}
     steps:
@@ -44,7 +64,7 @@ jobs:
           TAG=$(gh api repos/eza-community/eza/releases/latest --jq .tag_name)
           VERSION="${TAG#v}"
           ASSET="eza-${TAG}-x86_64-apple-darwin.tar.gz"
-          if gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+          if [ "${FORCE_REBUILD}" != "true" ] && gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
             echo "eza $TAG already built in prebuilt-intel release."
             exit 0
           fi
@@ -55,8 +75,8 @@ jobs:
           cargo build --release --target x86_64-apple-darwin
           mkdir -p /tmp/eza-pkg/completions /tmp/eza-pkg/man
           cp target/x86_64-apple-darwin/release/eza /tmp/eza-pkg/
-          curl -fsSL "https://github.com/eza-community/eza/releases/download/${TAG}/completions-${VERSION}.tar.gz" | tar -xz -C /tmp/eza-pkg/completions --strip-components=2 || true
-          curl -fsSL "https://github.com/eza-community/eza/releases/download/${TAG}/man-${VERSION}.tar.gz" | tar -xz -C /tmp/eza-pkg/man --strip-components=2 || true
+          curl -fsSL --max-time 600 "https://github.com/eza-community/eza/releases/download/${TAG}/completions-${VERSION}.tar.gz" | tar -xz -C /tmp/eza-pkg/completions --strip-components=2 || true
+          curl -fsSL --max-time 600 "https://github.com/eza-community/eza/releases/download/${TAG}/man-${VERSION}.tar.gz" | tar -xz -C /tmp/eza-pkg/man --strip-components=2 || true
           tar -czf "/tmp/${ASSET}" -C /tmp/eza-pkg .
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
@@ -69,7 +89,7 @@ jobs:
         run: |
           TAG=$(gh api repos/aristocratos/btop/releases/latest --jq .tag_name)
           ASSET="btop-${TAG}-x86_64-apple-darwin.tar.gz"
-          if gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+          if [ "${FORCE_REBUILD}" != "true" ] && gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
             echo "btop $TAG already built in prebuilt-intel release."
             exit 0
           fi
@@ -91,7 +111,7 @@ jobs:
         run: |
           TAG=$(gh api repos/dandavison/delta/releases/latest --jq .tag_name)
           ASSET="delta-${TAG}-x86_64-apple-darwin.tar.gz"
-          if gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+          if [ "${FORCE_REBUILD}" != "true" ] && gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
             echo "git-delta $TAG already built in prebuilt-intel release."
             exit 0
           fi
@@ -114,7 +134,7 @@ jobs:
         run: |
           TAG=$(git ls-remote --tags --refs --sort="-v:refname" https://github.com/git/git.git "v2.*" | awk -F/ '!/-(rc|alpha|beta)/ {print $NF; exit}')
           ASSET="git-${TAG}-x86_64-apple-darwin.tar.gz"
-          if gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+          if [ "${FORCE_REBUILD}" != "true" ] && gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
             echo "git $TAG already built in prebuilt-intel release."
             exit 0
           fi
@@ -160,12 +180,12 @@ jobs:
           VERSION="1.25.0"
           TAG="v${VERSION}"
           ASSET="wget-${TAG}-x86_64-apple-darwin.tar.gz"
-          if gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+          if [ "${FORCE_REBUILD}" != "true" ] && gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
             echo "wget $TAG already built in prebuilt-intel release."
             exit 0
           fi
           echo "Building $ASSET for x86_64-apple-darwin..."
-          curl -fsSL "https://ftp.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.0.0.tar.gz" | tar -xz -C /tmp
+          curl -fsSL --max-time 600 "https://ftp.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.0.0.tar.gz" | tar -xz -C /tmp
           cmake -S /tmp/libressl-4.0.0 -B /tmp/libressl-build \
             -DCMAKE_OSX_ARCHITECTURES=x86_64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
@@ -174,7 +194,7 @@ jobs:
             -DLIBRESSL_TESTS=OFF \
             -DOPENSSLDIR=/etc/ssl
           cmake --build /tmp/libressl-build -j4
-          curl -fsSL "https://ftpmirror.gnu.org/gnu/wget/wget-${VERSION}.tar.gz" | tar -xz -C /tmp
+          curl -fsSL --max-time 600 "https://ftpmirror.gnu.org/gnu/wget/wget-${VERSION}.tar.gz" | tar -xz -C /tmp
           cd "/tmp/wget-${VERSION}"
           ./configure --host=x86_64-apple-darwin \
             PKG_CONFIG=/usr/bin/false \
@@ -210,14 +230,14 @@ jobs:
           TAG_UPSTREAM=$(git ls-remote --tags --refs --sort="-v:refname" https://github.com/openssl/openssl.git "openssl-3.5.*" | awk -F/ '!/-(alpha|beta|rc)/ {print $NF; exit}')
           VERSION="${TAG_UPSTREAM#openssl-}"
           ASSET="openssl@3-v${VERSION}-x86_64-apple-darwin.tar.gz"
-          if gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+          if [ "${FORCE_REBUILD}" != "true" ] && gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
             echo "openssl@3 $VERSION already built in prebuilt-intel release."
             exit 0
           fi
           echo "Building $ASSET for x86_64-apple-darwin..."
           PERL=/usr/bin/perl
           [ -x "$PERL" ] || PERL="$(command -v perl)"
-          curl -fsSL "https://github.com/openssl/openssl/releases/download/${TAG_UPSTREAM}/${TAG_UPSTREAM}.tar.gz" | tar -xz -C /tmp
+          curl -fsSL --max-time 600 "https://github.com/openssl/openssl/releases/download/${TAG_UPSTREAM}/${TAG_UPSTREAM}.tar.gz" | tar -xz -C /tmp
           cd "/tmp/${TAG_UPSTREAM}"
           CFLAGS="-mmacosx-version-min=11.0" LDFLAGS="-mmacosx-version-min=11.0" "$PERL" ./Configure \
             shared no-ssl3 no-ssl3-method no-zlib no-tests \
@@ -257,6 +277,9 @@ jobs:
   update:
     needs: build-missing-intel-binaries
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -266,13 +289,29 @@ jobs:
         with:
           python-version: "3.14"
 
+      - name: Validate updater, manifest and helper scripts
+        run: |
+          python3 -m py_compile scripts/update_formulas.py scripts/validate_manifest.py scripts/smoke_formulas.py
+          python3 scripts/validate_manifest.py
+
       - name: Update Formulas from GitHub Releases
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/update_formulas.py
-
-      - name: Commit and Push updated Formulas
         run: |
+          args=()
+          if [ "${{ inputs.force_rebuild }}" = "true" ] || [ "${{ inputs.force_regenerate }}" = "true" ]; then
+            args+=(--force)
+          fi
+          python3 scripts/update_formulas.py ${args[@]+"${args[@]}"}
+
+      - name: Check syntax, commit and push updated Formulas
+        id: commit
+        run: |
+          changed=""
+          if ! git diff --quiet -- Formula/; then
+            changed=$(git diff --name-only -- Formula/ | sed -e 's#^Formula/##' -e 's#\.rb$##' | tr '\n' ' ' | sed 's/ *$//')
+          fi
+          for formula in Formula/*.rb; do ruby -c "$formula" >/dev/null; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/
@@ -282,6 +321,7 @@ jobs:
           else
             echo "No formula updates needed."
           fi
+          echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
       - name: Fail run when builds or upstream assets were missed
         env:
@@ -297,4 +337,34 @@ jobs:
             while IFS= read -r line; do echo "::error::${line}"; done < update_issues.txt
             status=1
           fi
+          exit "${status}"
+
+  smoke-intel:
+    needs: update
+    if: needs.update.outputs.changed != '' || inputs.smoke_packages != ''
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Tap and trust this tap
+        run: |
+          brew tap whisht/intel
+          brew trust whisht/intel
+
+      - name: Install and smoke-test formulae
+        env:
+          PACKAGES: ${{ needs.update.outputs.changed || inputs.smoke_packages }}
+        run: |
+          status=0
+          for name in ${PACKAGES}; do
+            echo "=== ${name} ==="
+            if ! brew install "whisht/intel/${name}"; then
+              echo "::error::install failed: ${name}"
+              status=1
+              continue
+            fi
+            python3 scripts/smoke_formulas.py "${name}" || status=1
+          done
           exit "${status}"

@@ -1,0 +1,6 @@
+.tmp/
+.planning/
+__pycache__/
+*.pyc
+update_issues.txt
+.DS_Store

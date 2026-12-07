@@ -4,8 +4,13 @@ class Jj < Formula
   url "https://github.com/jj-vcs/jj/releases/download/v0.48.0/jj-v0.48.0-x86_64-apple-darwin.tar.gz"
   version "0.48.0"
   sha256 "1e7073ad1a591eec68cbdbe00706fcb2f1078505c5f687af3cb3b66e8a8d32f7"
+  license "Apache-2.0"
 
   def install
     bin.install "jj"
+  end
+
+  test do
+    assert_predicate(prefix/"bin/jj", :executable?)
   end
 end

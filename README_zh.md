@@ -14,16 +14,15 @@ brew tap whisht/intel
 ```
 
 ### 2. 安装或替换现有软件
-如果之前已通过 `homebrew-core` 安装过同名软件，可先卸载原版（或直接指定 Tap 安装）：
+Homebrew 不允许同名的 core 与 tap 公式共存，因此 core 已安装时必须先卸载。若该名字被其他已装公式依赖（如 `openssl@3`），需要加 `--ignore-dependencies`：
 ```bash
-# 安装指定工具（免本地编译）
+# 1. 卸载 core 版本（仅 53 个与 homebrew-core 同名的包需要）
+brew uninstall --ignore-dependencies eza
+# 2. 安装本 Tap 的 Intel 预编译 keg（免本地编译）
 brew install whisht/intel/eza
-brew install whisht/intel/ripgrep
-brew install whisht/intel/gh
+
+# 只存在于本 Tap 的包无需卸载步骤
 brew install whisht/intel/yazi
-# openssl@3：Homebrew 不允许同名的 core 与 tap 公式共存，需先卸载 core 版本
-brew uninstall --ignore-dependencies openssl@3
-brew install whisht/intel/openssl@3
 ```
 
 ### 3. 日常更新
