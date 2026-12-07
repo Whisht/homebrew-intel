@@ -99,6 +99,11 @@ def normalize_version(tag: str, pkg_name: str) -> str:
     return v
 
 
+def version_sort_key(tag: str) -> tuple[int, ...]:
+    """Numeric ordering for tags such as 'v2.56.1'; release assets are returned oldest first."""
+    return tuple(int(part) for part in re.findall(r"\d+", tag)) or (0,)
+
+
 def build_install_lines(pkg: dict, version: str, tag: str) -> list[str]:
     lines: list[str] = []
     if pkg.get("install_prefix"):
@@ -171,6 +176,7 @@ def main() -> None:
     packages = json.loads(PACKAGES_FILE.read_text(encoding="utf-8"))
     only_names = set(sys.argv[1:])
     self_releases_cache: dict[str, dict] = {}
+    issues: list[str] = []
 
     for pkg in packages:
         name = pkg["name"]
@@ -188,12 +194,19 @@ def main() -> None:
             assets = self_releases_cache[self_tag].get("assets", [])
             prefix = f"{name}-v"
             suffix = "-x86_64-apple-darwin.tar.gz"
-            matched_asset = next(
-                (a for a in assets if a["name"].startswith(prefix) and a["name"].endswith(suffix)),
-                None,
+            candidates = [
+                a for a in assets
+                if a["name"].startswith(prefix) and a["name"].endswith(suffix)
+            ]
+            # GitHub returns release assets oldest first, so pick the newest version explicitly.
+            matched_asset = max(
+                candidates,
+                key=lambda a: version_sort_key(a["name"][len(f"{name}-") : -len(suffix)]),
+                default=None,
             )
             if not matched_asset:
                 print(f"[WARN] Self-hosted asset '{prefix}*{suffix}' not found for {name}")
+                issues.append(f"{name}: self-hosted asset '{prefix}*{suffix}' not found")
                 continue
             tag = matched_asset["name"][len(f"{name}-") : -len(suffix)]
             version = normalize_version(tag, name)
@@ -212,6 +225,7 @@ def main() -> None:
             release = fetch_latest_release(repo)
         except Exception as e:
             print(f"[ERROR] Failed to fetch release for {name} ({repo}): {e}")
+            issues.append(f"{name}: failed to fetch release for {repo}: {e}")
             continue
 
         tag = release["tag_name"]
@@ -247,6 +261,7 @@ def main() -> None:
         matched_asset = next((a for a in assets if a["name"] == expected_asset), None)
         if not matched_asset:
             print(f"[WARN] Asset '{expected_asset}' not found for {name}@{tag}")
+            issues.append(f"{name}: asset '{expected_asset}' not found for {tag}")
             continue
 
         print(f"[UPDATE] {name} -> {version} ({expected_asset})")
@@ -254,6 +269,13 @@ def main() -> None:
         download_url = matched_asset["browser_download_url"]
         formula_content = generate_formula(pkg, version, tag, download_url, sha256)
         formula_path.write_text(formula_content, encoding="utf-8")
+
+    issues_file = ROOT_DIR / "update_issues.txt"
+    if issues:
+        issues_file.write_text("\n".join(f"- {issue}" for issue in issues) + "\n", encoding="utf-8")
+        print(f"[WARN] {len(issues)} issue(s) recorded to {issues_file.name}")
+    elif issues_file.exists():
+        issues_file.unlink()
 
 
 if __name__ == "__main__":

@@ -18,6 +18,8 @@ permissions:
 jobs:
   build-missing-intel-binaries:
     runs-on: macos-latest
+    outputs:
+      build_failures: ${{ steps.collect.outputs.failures }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -33,6 +35,7 @@ jobs:
           fi
 
       - name: Build eza (x86_64-apple-darwin) if latest version missing
+        id: eza
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,6 +61,7 @@ jobs:
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
       - name: Build btop (x86_64-apple-darwin) if latest version missing
+        id: btop
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -79,6 +83,7 @@ jobs:
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
       - name: Build git-delta (x86_64-apple-darwin) if latest version missing
+        id: git_delta
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -101,6 +106,7 @@ jobs:
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
       - name: Build standalone git (x86_64-apple-darwin) if latest version missing
+        id: git
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -145,6 +151,7 @@ jobs:
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
       - name: Build standalone wget (x86_64-apple-darwin) if latest version missing
+        id: wget
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -194,6 +201,7 @@ jobs:
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
       - name: Build openssl@3 (x86_64-apple-darwin) if latest version missing
+        id: openssl
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -227,6 +235,25 @@ jobs:
           tar -czf "/tmp/${ASSET}" -C /tmp/openssl3-pkg .
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
+      - name: Collect build outcomes
+        id: collect
+        if: always()
+        run: |
+          failures=""
+          for entry in "eza:${{ steps.eza.outcome }}" "btop:${{ steps.btop.outcome }}" \
+                       "git-delta:${{ steps.git_delta.outcome }}" "git:${{ steps.git.outcome }}" \
+                       "wget:${{ steps.wget.outcome }}" "openssl@3:${{ steps.openssl.outcome }}"; do
+            name="${entry%%:*}"
+            outcome="${entry##*:}"
+            if [ "$outcome" = "failure" ]; then
+              failures="${failures}${name} "
+            fi
+          done
+          echo "failures=${failures}" >> "$GITHUB_OUTPUT"
+          if [ -n "$failures" ]; then
+            echo "::warning::Intel build steps failed: ${failures}"
+          fi
+
   update:
     needs: build-missing-intel-binaries
     runs-on: ubuntu-latest
@@ -255,3 +282,19 @@ jobs:
           else
             echo "No formula updates needed."
           fi
+
+      - name: Fail run when builds or upstream assets were missed
+        env:
+          BUILD_FAILURES: ${{ needs.build-missing-intel-binaries.outputs.build_failures }}
+        run: |
+          status=0
+          if [ -n "${BUILD_FAILURES}" ]; then
+            echo "::error::Intel build steps failed: ${BUILD_FAILURES}"
+            status=1
+          fi
+          if [ -s update_issues.txt ]; then
+            echo "::error::Updater reported issues with upstream assets:"
+            while IFS= read -r line; do echo "::error::${line}"; done < update_issues.txt
+            status=1
+          fi
+          exit "${status}"
