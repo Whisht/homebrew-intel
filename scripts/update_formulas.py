@@ -85,7 +85,9 @@ def compute_sha256(asset: dict, all_assets: list[dict]) -> str:
 
 
 def to_class_name(name: str) -> str:
-    return "".join(part.capitalize() for part in name.replace("_", "-").split("-"))
+    base, _, suffix = name.partition("@")
+    class_name = "".join(part.capitalize() for part in base.replace("_", "-").split("-"))
+    return f"{class_name}AT{suffix}" if suffix else class_name
 
 
 def normalize_version(tag: str, pkg_name: str) -> str:
@@ -105,41 +107,40 @@ def build_install_lines(pkg: dict, version: str, tag: str) -> list[str]:
         lines.append('prefix.install(Dir["{*,.[!.]*}"] - [".brew_home"])')
         if symlink_glob := pkg.get("bin_symlink_glob"):
             lines.append(f'bin.install_symlink Dir["#{{prefix}}/{symlink_glob}"]')
-        return lines
-
-    if prefix_dir := pkg.get("install_prefix_dir"):
+    elif prefix_dir := pkg.get("install_prefix_dir"):
         lines.append(f'prefix.install Dir["{prefix_dir}/*"]')
-        return lines
-
-    if app_exec := pkg.get("app_bundle_exec"):
+    elif app_exec := pkg.get("app_bundle_exec"):
         lines.append('prefix.install Dir["*.app"]')
         lines.append(f'bin.write_exec_script prefix/"{app_exec}"')
-        return lines
+    else:
+        for src, dst in pkg.get("bin_map", {}).items():
+            formatted_src = src.format(version=version, tag=tag)
+            lines.append(f'bin.install "{formatted_src}" => "{dst}"')
 
-    for src, dst in pkg.get("bin_map", {}).items():
-        formatted_src = src.format(version=version, tag=tag)
-        lines.append(f'bin.install "{formatted_src}" => "{dst}"')
+        for b in pkg.get("bin", []):
+            lines.append(f'bin.install "{b}"')
 
-    for b in pkg.get("bin", []):
-        lines.append(f'bin.install "{b}"')
+        for m in pkg.get("man1", []):
+            lines.append(f'man1.install "{m}" if File.exist?("{m}")')
 
-    for m in pkg.get("man1", []):
-        lines.append(f'man1.install "{m}" if File.exist?("{m}")')
+        if man1_glob := pkg.get("man1_glob"):
+            lines.append(f'man1.install Dir["{man1_glob}"]')
 
-    if man1_glob := pkg.get("man1_glob"):
-        lines.append(f'man1.install Dir["{man1_glob}"]')
+        if man5_glob := pkg.get("man5_glob"):
+            lines.append(f'man5.install Dir["{man5_glob}"]')
 
-    if man5_glob := pkg.get("man5_glob"):
-        lines.append(f'man5.install Dir["{man5_glob}"]')
+        for z in pkg.get("zsh_completion", []):
+            lines.append(f'zsh_completion.install "{z}" if File.exist?("{z}")')
 
-    for z in pkg.get("zsh_completion", []):
-        lines.append(f'zsh_completion.install "{z}" if File.exist?("{z}")')
+        for b in pkg.get("bash_completion", []):
+            lines.append(f'bash_completion.install "{b}" if File.exist?("{b}")')
 
-    for b in pkg.get("bash_completion", []):
-        lines.append(f'bash_completion.install "{b}" if File.exist?("{b}")')
+        for f in pkg.get("fish_completion", []):
+            lines.append(f'fish_completion.install "{f}" if File.exist?("{f}")')
 
-    for f in pkg.get("fish_completion", []):
-        lines.append(f'fish_completion.install "{f}" if File.exist?("{f}")')
+    if etc_dir := pkg.get("etc_dir"):
+        # A manifest etc_dir maps to "<HOMEBREW_PREFIX>/etc/<basename>".
+        lines.append(f'(etc/"{Path(etc_dir).name}").install Dir["{etc_dir}/*"]')
 
     return lines
 
@@ -149,13 +150,14 @@ def generate_formula(pkg: dict, version: str, tag: str, download_url: str, sha25
     desc = pkg.get("desc", f"Prebuilt Intel macOS binary for {pkg['name']}").replace('"', '\\"')
     homepage = pkg.get("homepage", f"https://github.com/{pkg['repo']}")
     install_body = "\n    ".join(build_install_lines(pkg, version, tag))
+    keg_only = "\n  keg_only :versioned_formula" if pkg.get("keg_only") else ""
 
     return f'''class {class_name} < Formula
   desc "{desc}"
   homepage "{homepage}"
   url "{download_url}"
   version "{version}"
-  sha256 "{sha256}"
+  sha256 "{sha256}"{keg_only}
 
   def install
     {install_body}

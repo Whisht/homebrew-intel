@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-专为 Intel Mac (`x86_64`) 维护的 Homebrew Tap，直接拉取各开源项目在 GitHub Releases 上官方构建的 Intel 预编译二进制包（对于 `eza`、`btop`、`git-delta`、`git`、`wget` 等官方未提供 macOS Intel Release 二进制的项目，由本仓库 GitHub Actions 在云端自动交叉编译为兼容 `macOS 11.0+ x86_64` 的独立预编译包并发布至本仓库 Releases），彻底跳过老款 Mac 漫长的本地源码编译。
+专为 Intel Mac (`x86_64`) 维护的 Homebrew Tap，直接拉取各开源项目在 GitHub Releases 上官方构建的 Intel 预编译二进制包（对于 `eza`、`btop`、`git-delta`、`git`、`wget`、`openssl@3` 等官方未提供 macOS Intel Release 二进制的项目，由本仓库 GitHub Actions 在云端自动交叉编译为兼容 `macOS 11.0+ x86_64` 的独立预编译包并发布至本仓库 Releases），彻底跳过老款 Mac 漫长的本地源码编译。
 
 通过 GitHub Actions 每天自动检测上游最新 Release 并更新 `Formula/`。
 
@@ -21,6 +21,8 @@ brew install whisht/intel/eza
 brew install whisht/intel/ripgrep
 brew install whisht/intel/gh
 brew install whisht/intel/yazi
+# 替换 homebrew-core 中只能源码编译的 openssl@3（keg-only，不加入全局链接）
+brew install whisht/intel/openssl@3
 ```
 
 ### 3. 日常更新
@@ -28,7 +30,7 @@ brew install whisht/intel/yazi
 brew update && brew upgrade
 ```
 
-## 已收录软件列表（共 57 个，已排除底层依赖库）
+## 已收录软件列表（共 58 个，除 keg-only 的 `openssl@3` 外不含底层依赖库）
 
 ### 1. 本地常用 CLI 工具
 - `bat` (`sharkdp/bat`)
@@ -94,6 +96,9 @@ brew update && brew upgrade
 - `k9s` (`derailed/k9s`) — Kubernetes 集群管理 TUI
 - `freeze` (`charmbracelet/freeze`) — 将代码与终端输出生成精美图片
 - `vhs` (`charmbracelet/vhs`) — 用代码编写并录制终端演示 GIF
+
+### 4. 底层库（keg-only）
+- `openssl@3` (`openssl/openssl` — 加密与 SSL/TLS 工具库；云端自动交叉编译 Intel `x86_64` keg，替代 `homebrew-core` 在 Intel 上只能本地源码编译的 `openssl@3`，并保持 keg-only 不污染全局链接)
 
 ## 如何添加新软件
 

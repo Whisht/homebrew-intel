@@ -56,6 +56,18 @@
     "man1": ["wget.1"]
   },
   {
+    "name": "openssl@3",
+    "desc": "Cryptography and SSL/TLS Toolkit (standalone Intel build)",
+    "repo": "openssl/openssl",
+    "homepage": "https://openssl-library.org",
+    "self_hosted_release": "prebuilt-intel",
+    "version_from_self_release": true,
+    "asset_pattern": "openssl@3-{tag}-x86_64-apple-darwin.tar.gz",
+    "install_prefix_dir": "opt/openssl@3",
+    "etc_dir": "etc/openssl@3",
+    "keg_only": true
+  },
+  {
     "name": "eza",
     "desc": "Modern, maintained replacement for ls",
     "repo": "eza-community/eza",

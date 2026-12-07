@@ -4,7 +4,7 @@ English | [简体中文](./README_zh.md)
 
 A Homebrew Tap dedicated to Intel Macs (`x86_64`). Since Homebrew officially dropped bottle support for macOS Intel (`x86_64`), installing or upgrading formulae from `homebrew-core` often triggers lengthy local compilation from source.
 
-This Tap fetches official prebuilt `x86_64-apple-darwin` binaries directly from upstream GitHub Releases. For upstream projects that do not publish macOS Intel release binaries (such as `eza`, `btop`, `git-delta`, `git`, and `wget`), this repository's GitHub Actions workflow automatically cross-compiles standalone binaries targeting `macOS 11.0+ x86_64` and publishes them to this repository's Releases—completely eliminating local compilation and heavy `lib*` dependency chains on Intel Macs.
+This Tap fetches official prebuilt `x86_64-apple-darwin` binaries directly from upstream GitHub Releases. For upstream projects that do not publish macOS Intel release binaries (such as `eza`, `btop`, `git-delta`, `git`, `wget`, and `openssl@3`), this repository's GitHub Actions workflow automatically cross-compiles standalone binaries targeting `macOS 11.0+ x86_64` and publishes them to this repository's Releases—completely eliminating local compilation and heavy `lib*` dependency chains on Intel Macs.
 
 All formulae in `Formula/` are automatically checked and updated daily via GitHub Actions.
 
@@ -23,6 +23,8 @@ brew install whisht/intel/eza
 brew install whisht/intel/ripgrep
 brew install whisht/intel/gh
 brew install whisht/intel/yazi
+# Replace the source-only core openssl@3 with the prebuilt keg (stays keg-only)
+brew install whisht/intel/openssl@3
 ```
 
 ### 3. Daily Updates
@@ -30,7 +32,7 @@ brew install whisht/intel/yazi
 brew update && brew upgrade
 ```
 
-## Included Packages (57 Total, Zero `lib*` Dependencies)
+## Included Packages (58 Total, Zero `lib*` Dependencies Except Keg-Only `openssl@3`)
 
 ### 1. Core & Daily CLI Tools
 - `bat` (`sharkdp/bat`) — `cat(1)` clone with syntax highlighting and Git integration
@@ -96,6 +98,9 @@ Curated from [dlvhdr's List of CLI Gems](https://www.dlvhdr.me/posts/cli-tools):
 - `k9s` (`derailed/k9s`) — Kubernetes CLI to manage your clusters in style
 - `freeze` (`charmbracelet/freeze`) — Generate images of code and terminal output
 - `vhs` (`charmbracelet/vhs`) — Write terminal GIFs as code
+
+### 4. Keg-Only Library
+- `openssl@3` (`openssl/openssl`) — Cryptography and SSL/TLS Toolkit (cloud-built Intel `x86_64` keg replacing the source-only `homebrew-core` build on Intel Macs; stays keg-only, so nothing is linked globally)
 
 ## How to Add a New Package
 

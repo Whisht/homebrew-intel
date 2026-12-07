@@ -193,6 +193,40 @@ jobs:
           tar -czf "/tmp/${ASSET}" -C /tmp/wget-pkg .
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
+      - name: Build openssl@3 (x86_64-apple-darwin) if latest version missing
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          TAG_UPSTREAM=$(git ls-remote --tags --refs --sort="-v:refname" https://github.com/openssl/openssl.git "openssl-3.5.*" | awk -F/ '!/-(alpha|beta|rc)/ {print $NF; exit}')
+          VERSION="${TAG_UPSTREAM#openssl-}"
+          ASSET="openssl@3-v${VERSION}-x86_64-apple-darwin.tar.gz"
+          if gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+            echo "openssl@3 $VERSION already built in prebuilt-intel release."
+            exit 0
+          fi
+          echo "Building $ASSET for x86_64-apple-darwin..."
+          PERL=/usr/bin/perl
+          [ -x "$PERL" ] || PERL="$(command -v perl)"
+          curl -fsSL "https://github.com/openssl/openssl/releases/download/${TAG_UPSTREAM}/${TAG_UPSTREAM}.tar.gz" | tar -xz -C /tmp
+          cd "/tmp/${TAG_UPSTREAM}"
+          CFLAGS="-mmacosx-version-min=11.0" LDFLAGS="-mmacosx-version-min=11.0" "$PERL" ./Configure \
+            shared no-ssl3 no-ssl3-method no-zlib no-tests \
+            --prefix=/usr/local/opt/openssl@3 \
+            --openssldir=/usr/local/etc/openssl@3 \
+            --libdir=lib \
+            darwin64-x86_64-cc enable-ec_nistp_64_gcc_128
+          make -j4
+          make install DESTDIR=/tmp/openssl3-root MANDIR=/usr/local/opt/openssl@3/share/man MANSUFFIX=ssl
+          mkdir -p /tmp/openssl3-pkg/opt /tmp/openssl3-pkg/etc
+          cp -R /tmp/openssl3-root/usr/local/opt/openssl@3 /tmp/openssl3-pkg/opt/
+          if [ -d /tmp/openssl3-root/usr/local/etc/openssl@3 ]; then
+            cp -R /tmp/openssl3-root/usr/local/etc/openssl@3 /tmp/openssl3-pkg/etc/
+          fi
+          tar -czf "/tmp/${ASSET}" -C /tmp/openssl3-pkg .
+          gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
+
   update:
     needs: build-missing-intel-binaries
     runs-on: ubuntu-latest
