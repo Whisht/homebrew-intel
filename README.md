@@ -18,7 +18,7 @@ brew tap whisht/intel
 ### 2. Install or Replace Existing Packages
 Homebrew refuses to install a tap formula while a `homebrew-core` formula with the same name is installed, so uninstall the core build first. Add `--ignore-dependencies` when another installed formula depends on that name (as with `openssl@3`):
 ```bash
-# 1. Uninstall the core build (only needed for the 53 packages that also exist in homebrew-core)
+# 1. Uninstall the core build (only needed for the 54 packages that also exist in homebrew-core)
 brew uninstall --ignore-dependencies eza
 # 2. Install the prebuilt Intel keg from this Tap (zero local compilation)
 brew install whisht/intel/eza
@@ -32,9 +32,10 @@ brew install whisht/intel/yazi
 brew update && brew upgrade
 ```
 
-## Included Packages (58 Total, Zero `lib*` Dependencies Except Keg-Only `openssl@3`)
+## Included Packages (59 Total, Zero `lib*` Dependencies Except Keg-Only `openssl@3`)
 
 ### 1. Core & Daily CLI Tools
+- `aliyun-cli` (`aliyun/aliyun-cli`) — Universal Command-Line Interface for Alibaba Cloud (upstream prebuilt `x86_64` binary, installed as `aliyun`)
 - `bat` (`sharkdp/bat`) — `cat(1)` clone with syntax highlighting and Git integration
 - `carapace` (`carapace-sh/carapace-bin`) — Multi-shell multi-command argument completer
 - `curl` (`stunnel/static-curl`) — Static standalone `x86_64` build with HTTP/3, Zstd, and Brotli (zero dynamic library dependencies)

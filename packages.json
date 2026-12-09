@@ -570,5 +570,13 @@
     "asset_pattern": "TinyTeX-darwin-{tag}.tar.xz",
     "install_prefix": true,
     "bin_symlink_glob": "bin/*/*"
+  },
+  {
+    "name": "aliyun-cli",
+    "desc": "Universal Command-Line Interface for Alibaba Cloud",
+    "repo": "aliyun/aliyun-cli",
+    "license": "Apache-2.0",
+    "asset_pattern": "aliyun-cli-macosx-{version}-amd64.tgz",
+    "bin": ["aliyun"]
   }
 ]

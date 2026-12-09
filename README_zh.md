@@ -16,7 +16,7 @@ brew tap whisht/intel
 ### 2. 安装或替换现有软件
 Homebrew 不允许同名的 core 与 tap 公式共存，因此 core 已安装时必须先卸载。若该名字被其他已装公式依赖（如 `openssl@3`），需要加 `--ignore-dependencies`：
 ```bash
-# 1. 卸载 core 版本（仅 53 个与 homebrew-core 同名的包需要）
+# 1. 卸载 core 版本（仅 54 个与 homebrew-core 同名的包需要）
 brew uninstall --ignore-dependencies eza
 # 2. 安装本 Tap 的 Intel 预编译 keg（免本地编译）
 brew install whisht/intel/eza
@@ -30,9 +30,10 @@ brew install whisht/intel/yazi
 brew update && brew upgrade
 ```
 
-## 已收录软件列表（共 58 个，除 keg-only 的 `openssl@3` 外不含底层依赖库）
+## 已收录软件列表（共 59 个，除 keg-only 的 `openssl@3` 外不含底层依赖库）
 
 ### 1. 本地常用 CLI 工具
+- `aliyun-cli` (`aliyun/aliyun-cli` — 阿里云通用命令行工具，直接安装上游预编译 `x86_64` 二进制，命令名 `aliyun`)
 - `bat` (`sharkdp/bat`)
 - `carapace` (`carapace-sh/carapace-bin` — 多 Shell 多命令参数补全器)
 - `curl` (`stunnel/static-curl` — 静态编译独立 `x86_64` 包，内置 HTTP/3、Zstd、Brotli，零动态库依赖)
