@@ -1,9 +1,9 @@
 class Neovim < Formula
   desc "Ambitious Vim-fork focused on extensibility and usability"
   homepage "https://github.com/neovim/neovim"
-  url "https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-macos-x86_64.tar.gz"
-  version "0.12.7"
-  sha256 "1a50e1483158dd5a12e7ebdbdef194848950e25589e948ddfa00ec02fd49c7b5"
+  url "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-macos-x86_64.tar.gz"
+  version "0.13.0"
+  sha256 "3762e9267659514fd361f3bed754be47ac28b416c4fa83098c88ff2a286eee79"
   license "Apache-2.0"
 
   def install
