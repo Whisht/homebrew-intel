@@ -1,8 +1,8 @@
 class Gojq < Formula
   desc "Pure Go implementation of jq"
   homepage "https://github.com/itchyny/gojq"
-  url "https://github.com/itchyny/gojq/releases/download/v0.12.20/gojq_v0.12.20_darwin_amd64.zip"
-  sha256 "142a0c2f17802ca9a290ca8498adfcf5ec19d8c14b13303c9329511e70dae5bc"
+  url "https://github.com/itchyny/gojq/releases/download/v0.12.21/gojq_v0.12.21_darwin_amd64.zip"
+  sha256 "f2dce3efa7e0a12313137483815694f470b14b1b7a51301f87e446daec4fdbae"
   license "MIT"
 
   def install
