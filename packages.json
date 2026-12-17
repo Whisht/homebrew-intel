@@ -578,5 +578,15 @@
     "license": "Apache-2.0",
     "asset_pattern": "aliyun-cli-macosx-{version}-amd64.tgz",
     "bin": ["aliyun"]
+  },
+  {
+    "name": "rclone",
+    "desc": "Rsync for cloud storage",
+    "homepage": "https://rclone.org/",
+    "repo": "rclone/rclone",
+    "license": "MIT",
+    "asset_pattern": "rclone-{tag}-osx-amd64.zip",
+    "bin": ["rclone"],
+    "man1": ["rclone.1"]
   }
 ]

@@ -30,7 +30,7 @@ brew install whisht/intel/yazi
 brew update && brew upgrade
 ```
 
-## 已收录软件列表（共 59 个，除 keg-only 的 `openssl@3` 外不含底层依赖库）
+## 已收录软件列表（共 60 个，除 keg-only 的 `openssl@3` 外不含底层依赖库）
 
 ### 1. 本地常用 CLI 工具
 - `aliyun-cli` (`aliyun/aliyun-cli` — 阿里云通用命令行工具，直接安装上游预编译 `x86_64` 二进制，命令名 `aliyun`)
@@ -46,6 +46,7 @@ brew update && brew upgrade
 - `jj` (`jj-vcs/jj`)
 - `pandoc` (`jgm/pandoc`)
 - `ripgrep` (`BurntSushi/ripgrep`)
+- `rclone` (`rclone/rclone` — 云存储同步工具，直接安装上游预编译 `x86_64` 二进制)
 - `starship` (`starship/starship`)
 - `terminal-notifier` (`julienXX/terminal-notifier` — 命令行发送 macOS 系统通知，直接安装官方 Universal `.app` 包并生成 `bin` 包装脚本)
 - `tinytex` (`rstudio/tinytex-releases` — 基于 TeX Live 的轻量便携 LaTeX 发行版，直接安装官方 Universal 预编译包，含 `tlmgr`)
