@@ -76,6 +76,26 @@ jobs:
           tar -czf "/tmp/${ASSET}" -C /tmp/eza-pkg .
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
+      - name: Package restic (x86_64-apple-darwin) if latest version missing
+        id: restic
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(gh api repos/restic/restic/releases/latest --jq .tag_name)
+          VERSION="${TAG#v}"
+          ASSET="restic-${TAG}-x86_64-apple-darwin.tar.gz"
+          if [ "${FORCE_REBUILD}" != "true" ] && gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+            echo "restic $TAG already packaged in prebuilt-intel release."
+            exit 0
+          fi
+          echo "Packaging $ASSET from upstream darwin_amd64 binary..."
+          mkdir -p /tmp/restic-pkg
+          curl -fsSL --max-time 600 "https://github.com/restic/restic/releases/download/${TAG}/restic_${VERSION}_darwin_amd64.bz2" | bunzip2 > /tmp/restic-pkg/restic
+          chmod +x /tmp/restic-pkg/restic
+          tar -czf "/tmp/${ASSET}" -C /tmp/restic-pkg .
+          gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
+
       - name: Build btop (x86_64-apple-darwin) if latest version missing
         id: btop
         continue-on-error: true

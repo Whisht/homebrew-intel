@@ -32,7 +32,7 @@ brew install whisht/intel/yazi
 brew update && brew upgrade
 ```
 
-## Included Packages (60 Total, Zero `lib*` Dependencies Except Keg-Only `openssl@3`)
+## Included Packages (61 Total, Zero `lib*` Dependencies Except Keg-Only `openssl@3`)
 
 ### 1. Core & Daily CLI Tools
 - `aliyun-cli` (`aliyun/aliyun-cli`) — Universal Command-Line Interface for Alibaba Cloud (upstream prebuilt `x86_64` binary, installed as `aliyun`)
@@ -49,6 +49,7 @@ brew update && brew upgrade
 - `pandoc` (`jgm/pandoc`) — Swiss-army knife of markup format conversion
 - `ripgrep` (`BurntSushi/ripgrep`) — Ultra-fast recursive search tool (`rg`)
 - `rclone` (`rclone/rclone`) — Rsync for cloud storage (upstream prebuilt `x86_64` binary)
+- `restic` (`restic/restic`) — Fast, secure, efficient backup program (upstream prebuilt `x86_64` binary repackaged by CI)
 - `starship` (`starship/starship`) — Cross-shell prompt for astronauts
 - `terminal-notifier` (`julienXX/terminal-notifier`) — Send macOS user notifications from the command line (official Universal `.app` bundle with a `bin` wrapper)
 - `tinytex` (`rstudio/tinytex-releases`) — Lightweight, portable LaTeX distribution based on TeX Live (official Universal macOS prebuilt bundle, includes `tlmgr`)

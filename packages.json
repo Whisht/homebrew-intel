@@ -588,5 +588,15 @@
     "asset_pattern": "rclone-{tag}-osx-amd64.zip",
     "bin": ["rclone"],
     "man1": ["rclone.1"]
+  },
+  {
+    "name": "restic",
+    "desc": "Fast, secure, efficient backup program",
+    "homepage": "https://restic.net/",
+    "repo": "restic/restic",
+    "license": "BSD-2-Clause",
+    "self_hosted_release": "prebuilt-intel",
+    "asset_pattern": "restic-{tag}-x86_64-apple-darwin.tar.gz",
+    "bin": ["restic"]
   }
 ]
