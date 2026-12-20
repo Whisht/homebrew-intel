@@ -1,9 +1,9 @@
 class Starship < Formula
   desc "Cross-shell prompt for astronauts"
   homepage "https://github.com/starship/starship"
-  url "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-apple-darwin.tar.gz"
-  version "1.28.0"
-  sha256 "bd4eca9c15938f848002e8c87b33d5a6eb15d4126e20049482bbd1186623a55c"
+  url "https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-apple-darwin.tar.gz"
+  version "1.28.1"
+  sha256 "d889ede64e6adfc030c3c096ba876f36ac2f9ccbf65e77a97541720ebb300f7e"
   license "ISC"
 
   def install

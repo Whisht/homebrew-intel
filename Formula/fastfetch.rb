@@ -1,9 +1,9 @@
 class Fastfetch < Formula
   desc "Like neofetch, but much faster because written mostly in C"
   homepage "https://github.com/fastfetch-cli/fastfetch"
-  url "https://github.com/fastfetch-cli/fastfetch/releases/download/2.73.0/fastfetch-macos-universal.tar.gz"
-  version "2.73.0"
-  sha256 "4099e8788638264b3c3d291d27e96ea65b5ad0229e7c427c6cd11b35c013e3f7"
+  url "https://github.com/fastfetch-cli/fastfetch/releases/download/2.73.1/fastfetch-macos-universal.tar.gz"
+  version "2.73.1"
+  sha256 "3719dd5eae0867bae61a088496ca35a3acc6bf7a798e5f692399fc6ee5443368"
   license "MIT"
 
   def install
