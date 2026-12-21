@@ -79,6 +79,20 @@
     "test_bins": ["bin/openssl"]
   },
   {
+    "name": "pcre2",
+    "desc": "Perl compatible regular expressions library with a new API (standalone Intel build)",
+    "repo": "PCRE2project/pcre2",
+    "license": "BSD-3-Clause",
+    "homepage": "https://www.pcre.org/",
+    "self_hosted_release": "prebuilt-intel",
+    "version_from_self_release": true,
+    "asset_pattern": "pcre2-{tag}-x86_64-apple-darwin.tar.gz",
+    "install_prefix": true,
+    "compatibility_version": 1,
+    "uses_from_macos": ["bzip2"],
+    "test_bins": ["bin/pcre2grep", "bin/pcre2test", "bin/pcre2-config"]
+  },
+  {
     "name": "eza",
     "desc": "Modern, maintained replacement for ls",
     "repo": "eza-community/eza",

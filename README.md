@@ -4,7 +4,7 @@ English | [简体中文](./README_zh.md)
 
 A Homebrew Tap dedicated to Intel Macs (`x86_64`). Since Homebrew officially dropped bottle support for macOS Intel (`x86_64`), installing or upgrading formulae from `homebrew-core` often triggers lengthy local compilation from source.
 
-This Tap fetches official prebuilt `x86_64-apple-darwin` binaries directly from upstream GitHub Releases. For upstream projects that do not publish macOS Intel release binaries (such as `eza`, `btop`, `git-delta`, `git`, `wget`, and `openssl@3`), this repository's GitHub Actions workflow automatically cross-compiles standalone binaries targeting `macOS 11.0+ x86_64` and publishes them to this repository's Releases—completely eliminating local compilation and heavy `lib*` dependency chains on Intel Macs.
+This Tap fetches official prebuilt `x86_64-apple-darwin` binaries directly from upstream GitHub Releases. For upstream projects that do not publish macOS Intel release binaries (such as `eza`, `btop`, `git-delta`, `git`, `wget`, `openssl@3`, and `pcre2`), this repository's GitHub Actions workflow automatically cross-compiles standalone binaries targeting `macOS 11.0+ x86_64` and publishes them to this repository's Releases—completely eliminating local compilation and heavy `lib*` dependency chains on Intel Macs.
 
 All formulae in `Formula/` are automatically checked and updated daily via GitHub Actions.
 
@@ -16,15 +16,15 @@ brew tap whisht/intel
 ```
 
 ### 2. Install or Replace Existing Packages
-Homebrew refuses to install a tap formula while a `homebrew-core` formula with the same name is installed, so uninstall the core build first. Add `--ignore-dependencies` when another installed formula depends on that name (as with `openssl@3`):
+Homebrew refuses to install a tap formula while a `homebrew-core` formula with the same name is installed, so uninstall the core build first. Add `--ignore-dependencies` when another installed formula depends on that name (as with `openssl@3` or `pcre2`, which `opencode-v2` depends on through `ripgrep`):
 ```bash
-# 1. Uninstall the core build (only needed for the 54 packages that also exist in homebrew-core)
+# 1. Uninstall the core build (only needed for the 57 packages that also exist in homebrew-core)
 brew uninstall --ignore-dependencies eza
 # 2. Install the prebuilt Intel keg from this Tap (zero local compilation)
 brew install whisht/intel/eza
 
 # Packages that only exist in this Tap need no uninstall step
-brew install whisht/intel/yazi
+brew install whisht/intel/cliamp
 ```
 
 ### 3. Daily Updates
@@ -32,7 +32,7 @@ brew install whisht/intel/yazi
 brew update && brew upgrade
 ```
 
-## Included Packages (61 Total, Zero `lib*` Dependencies Except Keg-Only `openssl@3`)
+## Included Packages (62 Total, Zero `lib*` Dependencies Except `openssl@3` (Keg-Only) and `pcre2`)
 
 ### 1. Core & Daily CLI Tools
 - `aliyun-cli` (`aliyun/aliyun-cli`) — Universal Command-Line Interface for Alibaba Cloud (upstream prebuilt `x86_64` binary, installed as `aliyun`)
@@ -102,8 +102,9 @@ Curated from [dlvhdr's List of CLI Gems](https://www.dlvhdr.me/posts/cli-tools):
 - `freeze` (`charmbracelet/freeze`) — Generate images of code and terminal output
 - `vhs` (`charmbracelet/vhs`) — Write terminal GIFs as code
 
-### 4. Keg-Only Library
+### 4. Libraries
 - `openssl@3` (`openssl/openssl`) — Cryptography and SSL/TLS Toolkit (cloud-built Intel `x86_64` keg replacing the source-only `homebrew-core` build on Intel Macs; keg-only, except that Homebrew links it into the prefix when you install it explicitly and no other version is installed)
+- `pcre2` (`PCRE2project/pcre2`) — Perl Compatible Regular Expressions library (cloud-built Intel `x86_64` keg replacing the source-only `homebrew-core` `pcre2` on Intel Macs; a regular linked formula like core, so it satisfies `opencode-v2`'s `ripgrep` → `pcre2` dependency and upgrades without local compilation)
 
 ## How to Add a New Package
 

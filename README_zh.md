@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-专为 Intel Mac (`x86_64`) 维护的 Homebrew Tap，直接拉取各开源项目在 GitHub Releases 上官方构建的 Intel 预编译二进制包（对于 `eza`、`btop`、`git-delta`、`git`、`wget`、`openssl@3` 等官方未提供 macOS Intel Release 二进制的项目，由本仓库 GitHub Actions 在云端自动交叉编译为兼容 `macOS 11.0+ x86_64` 的独立预编译包并发布至本仓库 Releases），彻底跳过老款 Mac 漫长的本地源码编译。
+专为 Intel Mac (`x86_64`) 维护的 Homebrew Tap，直接拉取各开源项目在 GitHub Releases 上官方构建的 Intel 预编译二进制包（对于 `eza`、`btop`、`git-delta`、`git`、`wget`、`openssl@3`、`pcre2` 等官方未提供 macOS Intel Release 二进制的项目，由本仓库 GitHub Actions 在云端自动交叉编译为兼容 `macOS 11.0+ x86_64` 的独立预编译包并发布至本仓库 Releases），彻底跳过老款 Mac 漫长的本地源码编译。
 
 通过 GitHub Actions 每天自动检测上游最新 Release 并更新 `Formula/`。
 
@@ -14,15 +14,15 @@ brew tap whisht/intel
 ```
 
 ### 2. 安装或替换现有软件
-Homebrew 不允许同名的 core 与 tap 公式共存，因此 core 已安装时必须先卸载。若该名字被其他已装公式依赖（如 `openssl@3`），需要加 `--ignore-dependencies`：
+Homebrew 不允许同名的 core 与 tap 公式共存，因此 core 已安装时必须先卸载。若该名字被其他已装公式依赖（如 `openssl@3`、`pcre2`，`opencode-v2` 经 `ripgrep` 依赖它），需要加 `--ignore-dependencies`：
 ```bash
-# 1. 卸载 core 版本（仅 54 个与 homebrew-core 同名的包需要）
+# 1. 卸载 core 版本（仅 57 个与 homebrew-core 同名的包需要）
 brew uninstall --ignore-dependencies eza
 # 2. 安装本 Tap 的 Intel 预编译 keg（免本地编译）
 brew install whisht/intel/eza
 
 # 只存在于本 Tap 的包无需卸载步骤
-brew install whisht/intel/yazi
+brew install whisht/intel/cliamp
 ```
 
 ### 3. 日常更新
@@ -30,7 +30,7 @@ brew install whisht/intel/yazi
 brew update && brew upgrade
 ```
 
-## 已收录软件列表（共 61 个，除 keg-only 的 `openssl@3` 外不含底层依赖库）
+## 已收录软件列表（共 62 个，除 `openssl@3`（keg-only）与 `pcre2` 外不含底层依赖库）
 
 ### 1. 本地常用 CLI 工具
 - `aliyun-cli` (`aliyun/aliyun-cli` — 阿里云通用命令行工具，直接安装上游预编译 `x86_64` 二进制，命令名 `aliyun`)
@@ -100,8 +100,9 @@ brew update && brew upgrade
 - `freeze` (`charmbracelet/freeze`) — 将代码与终端输出生成精美图片
 - `vhs` (`charmbracelet/vhs`) — 用代码编写并录制终端演示 GIF
 
-### 4. 底层库（keg-only）
+### 4. 底层库
 - `openssl@3` (`openssl/openssl` — 加密与 SSL/TLS 工具库；云端自动交叉编译 Intel `x86_64` keg，替代 `homebrew-core` 在 Intel 上只能本地源码编译的 `openssl@3`，保持 keg-only；仅在你显式安装且未安装其他版本时，Homebrew 会将其链接到 `/usr/local`)
+- `pcre2` (`PCRE2project/pcre2` — Perl 兼容正则表达式库；云端自动交叉编译 Intel `x86_64` keg，替代 `homebrew-core` 在 Intel 上只能本地源码编译的 `pcre2`，与 core 一样为普通链接公式，可满足 `opencode-v2` 经 `ripgrep` 声明的 `pcre2` 依赖，升级不再本地编译)
 
 ## 如何添加新软件
 

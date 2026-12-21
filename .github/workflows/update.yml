@@ -292,6 +292,53 @@ jobs:
           fi
           tar -czf "/tmp/${ASSET}" -C /tmp/openssl3-pkg .
           gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
+      - name: Build pcre2 (x86_64-apple-darwin) if latest version missing
+        id: pcre2
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          # Follow the version homebrew-core ships for pcre2 so the tap stays in lockstep with it.
+          CORE_VERSION=$(curl -fsSL --max-time 60 "https://formulae.brew.sh/api/formula/pcre2.json" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["versions"]["stable"])') || CORE_VERSION=""
+          if [ -z "$CORE_VERSION" ]; then
+            CORE_VERSION=$(git ls-remote --tags --refs --sort="-v:refname" https://github.com/PCRE2project/pcre2.git "pcre2-*" \
+              | awk -F/ '!/-(alpha|beta|rc|RC)/ {print $NF; exit}' | sed 's/^pcre2-//') || CORE_VERSION=""
+          fi
+          if [ -z "$CORE_VERSION" ]; then
+            echo "::error::could not resolve the pcre2 version"
+            exit 1
+          fi
+          TAG_UPSTREAM="pcre2-${CORE_VERSION}"
+          VERSION="${CORE_VERSION}"
+          ASSET="pcre2-v${VERSION}-x86_64-apple-darwin.tar.gz"
+          if [ "${FORCE_REBUILD}" != "true" ] && gh release view prebuilt-intel -R "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx "$ASSET"; then
+            echo "pcre2 $VERSION already built in prebuilt-intel release."
+            exit 0
+          fi
+          echo "Building $ASSET for x86_64-apple-darwin..."
+          curl -fsSL --max-time 600 "https://github.com/PCRE2project/pcre2/releases/download/${TAG_UPSTREAM}/${TAG_UPSTREAM}.tar.gz" | tar -xz -C /tmp
+          cd "/tmp/${TAG_UPSTREAM}"
+          # Cross-compile for Intel (the runner is arm64) with the same options as homebrew-core's pcre2.
+          CC="clang -arch x86_64 -mmacosx-version-min=11.0" \
+          CFLAGS="-O2 -arch x86_64 -mmacosx-version-min=11.0" \
+          LDFLAGS="-arch x86_64 -mmacosx-version-min=11.0" \
+          ./configure \
+            --host=x86_64-apple-darwin \
+            --prefix=/usr/local/opt/pcre2 \
+            --enable-pcre2-16 \
+            --enable-pcre2-32 \
+            --enable-pcre2grep-libz \
+            --enable-pcre2grep-libbz2 \
+            --enable-jit \
+            --enable-pcre2test-libedit
+          make -j4
+          make install DESTDIR=/tmp/pcre2-root
+          mkdir -p /tmp/pcre2-pkg
+          cp -R /tmp/pcre2-root/usr/local/opt/pcre2/. /tmp/pcre2-pkg/
+          tar -czf "/tmp/${ASSET}" -C /tmp/pcre2-pkg .
+          gh release upload prebuilt-intel "/tmp/${ASSET}" --clobber -R "${{ github.repository }}"
 
       - name: Collect build outcomes
         id: collect
@@ -300,7 +347,8 @@ jobs:
           failures=""
           for entry in "eza:${{ steps.eza.outcome }}" "btop:${{ steps.btop.outcome }}" \
                        "git-delta:${{ steps.git_delta.outcome }}" "git:${{ steps.git.outcome }}" \
-                       "wget:${{ steps.wget.outcome }}" "openssl@3:${{ steps.openssl.outcome }}"; do
+                       "wget:${{ steps.wget.outcome }}" "openssl@3:${{ steps.openssl.outcome }}" \
+                       "pcre2:${{ steps.pcre2.outcome }}" "restic:${{ steps.restic.outcome }}"; do
             name="${entry%%:*}"
             outcome="${entry##*:}"
             if [ "$outcome" = "failure" ]; then
@@ -341,6 +389,8 @@ jobs:
         id: commit
         run: |
           changed=""
+          # Intent-to-add so newly generated (untracked) formula files appear in `git diff` and get smoke-tested.
+          git add -N -- Formula/
           if ! git diff --quiet -- Formula/; then
             changed=$(git diff --name-only -- Formula/ | sed -e 's#^Formula/##' -e 's#\.rb$##' | tr '\n' ' ' | sed 's/ *$//')
           fi
