@@ -1,9 +1,9 @@
 class Cliamp < Formula
   desc "Retro Winamp-inspired terminal music player"
   homepage "https://github.com/bjarneo/cliamp"
-  url "https://github.com/bjarneo/cliamp/releases/download/v3.0.2/cliamp-darwin-amd64"
-  version "3.0.2"
-  sha256 "dd243d6fd525df8321aa79653774aea0c51178765c6966af839dab57169e652d"
+  url "https://github.com/bjarneo/cliamp/releases/download/v3.1.0/cliamp-darwin-amd64"
+  version "3.1.0"
+  sha256 "8dc16c8a38f83bc50b779d4815bd07d776e3f5536ad14693f6119cb918115017"
   license "MIT"
 
   def install

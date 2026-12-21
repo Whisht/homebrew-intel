@@ -1,8 +1,8 @@
 class AliyunCli < Formula
   desc "Universal Command-Line Interface for Alibaba Cloud"
   homepage "https://github.com/aliyun/aliyun-cli"
-  url "https://github.com/aliyun/aliyun-cli/releases/download/v3.7.0/aliyun-cli-macosx-3.7.0-amd64.tgz"
-  sha256 "a18d901d68895ed8da1237b32366844843b8e3882b4bef61de5167160ad39014"
+  url "https://github.com/aliyun/aliyun-cli/releases/download/v3.7.1/aliyun-cli-macosx-3.7.1-amd64.tgz"
+  sha256 "5f57a3355bf1d13aa2ab92b7ee5472f725de0c9235716edfdbdfb0804d5e0e76"
   license "Apache-2.0"
 
   def install
