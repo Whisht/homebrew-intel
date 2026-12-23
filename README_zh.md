@@ -30,7 +30,7 @@ brew install whisht/intel/cliamp
 brew update && brew upgrade
 ```
 
-## 已收录软件列表（共 62 个，除 `openssl@3`（keg-only）与 `pcre2` 外不含底层依赖库）
+## 已收录软件列表（共 63 个，除 `openssl@3`（keg-only）与 `pcre2` 外不含底层依赖库）
 
 ### 1. 本地常用 CLI 工具
 - `aliyun-cli` (`aliyun/aliyun-cli` — 阿里云通用命令行工具，直接安装上游预编译 `x86_64` 二进制，命令名 `aliyun`)
@@ -49,6 +49,7 @@ brew update && brew upgrade
 - `rclone` (`rclone/rclone` — 云存储同步工具，直接安装上游预编译 `x86_64` 二进制)
 - `restic` (`restic/restic` — 快速、安全、高效的备份工具，云端重新打包上游预编译 `x86_64` 二进制)
 - `starship` (`starship/starship`)
+- `tectonic` (`tectonic-typesetting/tectonic` — 现代自包含 TeX/LaTeX 引擎，直接安装上游预编译 `x86_64` 二进制)
 - `terminal-notifier` (`julienXX/terminal-notifier` — 命令行发送 macOS 系统通知，直接安装官方 Universal `.app` 包并生成 `bin` 包装脚本)
 - `tinytex` (`rstudio/tinytex-releases` — 基于 TeX Live 的轻量便携 LaTeX 发行版，直接安装官方 Universal 预编译包，含 `tlmgr`)
 - `tokless` (`HoangP8/tokless` — 面向 AI 编程 Harness 的统一工具流水线，直接安装上游预编译 `x86_64` 单文件二进制并重命名为 `tokless`)

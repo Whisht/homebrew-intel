@@ -32,7 +32,7 @@ brew install whisht/intel/cliamp
 brew update && brew upgrade
 ```
 
-## Included Packages (62 Total, Zero `lib*` Dependencies Except `openssl@3` (Keg-Only) and `pcre2`)
+## Included Packages (63 Total, Zero `lib*` Dependencies Except `openssl@3` (Keg-Only) and `pcre2`)
 
 ### 1. Core & Daily CLI Tools
 - `aliyun-cli` (`aliyun/aliyun-cli`) — Universal Command-Line Interface for Alibaba Cloud (upstream prebuilt `x86_64` binary, installed as `aliyun`)
@@ -51,6 +51,7 @@ brew update && brew upgrade
 - `rclone` (`rclone/rclone`) — Rsync for cloud storage (upstream prebuilt `x86_64` binary)
 - `restic` (`restic/restic`) — Fast, secure, efficient backup program (upstream prebuilt `x86_64` binary repackaged by CI)
 - `starship` (`starship/starship`) — Cross-shell prompt for astronauts
+- `tectonic` (`tectonic-typesetting/tectonic`) — Modernized, complete, self-contained TeX/LaTeX engine (upstream prebuilt `x86_64` binary)
 - `terminal-notifier` (`julienXX/terminal-notifier`) — Send macOS user notifications from the command line (official Universal `.app` bundle with a `bin` wrapper)
 - `tinytex` (`rstudio/tinytex-releases`) — Lightweight, portable LaTeX distribution based on TeX Live (official Universal macOS prebuilt bundle, includes `tlmgr`)
 - `tokless` (`HoangP8/tokless`) — Unified pipeline for efficient coding harnesses (upstream prebuilt `x86_64` single binary, installed as `tokless`)

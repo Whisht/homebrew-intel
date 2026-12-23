@@ -95,6 +95,8 @@ def normalize_version(tag: str, pkg_name: str) -> str:
     v = tag.strip()
     if v.lower().startswith(f"{pkg_name.lower()}-"):
         v = v[len(pkg_name) + 1 :]
+    elif v.lower().startswith(f"{pkg_name.lower()}@"):
+        v = v[len(pkg_name) + 1 :]
     if v.startswith("v"):
         v = v[1:]
     return v

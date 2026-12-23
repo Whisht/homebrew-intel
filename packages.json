@@ -612,5 +612,14 @@
     "self_hosted_release": "prebuilt-intel",
     "asset_pattern": "restic-{tag}-x86_64-apple-darwin.tar.gz",
     "bin": ["restic"]
+  },
+  {
+    "name": "tectonic",
+    "desc": "Modernized, complete, self-contained TeX/LaTeX engine",
+    "homepage": "https://tectonic-typesetting.github.io",
+    "repo": "tectonic-typesetting/tectonic",
+    "license": "MIT",
+    "asset_pattern": "tectonic-{version}-x86_64-apple-darwin.tar.gz",
+    "bin": ["tectonic"]
   }
 ]
