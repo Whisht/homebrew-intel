@@ -1,9 +1,9 @@
 class Tokless < Formula
   desc "Unified pipeline for efficient and effective coding harnesses"
   homepage "https://github.com/HoangP8/tokless"
-  url "https://github.com/HoangP8/tokless/releases/download/v1.0.27/tokless-darwin-x64"
-  version "1.0.27"
-  sha256 "667ba7b52d0f9afe2820023b2e31006c71954db448da0747fd5b461bc40d219e"
+  url "https://github.com/HoangP8/tokless/releases/download/v1.0.28/tokless-darwin-x64"
+  version "1.0.28"
+  sha256 "b1ef255c6282f37605094344e84a05842693c4683dbd5cd4d609bb66e32456e0"
   license "MIT"
 
   def install

@@ -1,9 +1,9 @@
 class Bottom < Formula
   desc "Yet another cross-platform graphical process/system monitor"
   homepage "https://github.com/ClementTsang/bottom"
-  url "https://github.com/ClementTsang/bottom/releases/download/0.15.0/bottom_x86_64-apple-darwin.tar.gz"
-  version "0.15.0"
-  sha256 "6a7f5e32fc2c272256ad5c77aa8aaede02e1e86cf3ba4715acb894d3d6d5b361"
+  url "https://github.com/ClementTsang/bottom/releases/download/0.16.0/bottom_x86_64-apple-darwin.tar.gz"
+  version "0.16.0"
+  sha256 "e41b1516987cf3fc1536df7fdac8ef2280e3eed372bd0d0cd407c211e8fa1c7f"
   license "MIT"
 
   def install
